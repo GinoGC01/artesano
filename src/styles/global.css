@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #0a0806;
+  --color-iron: #1c1a17;
+  --color-rust: #8b3a1a;
+  --color-copper: #c4622d;
+  --color-amber: #d4854a;
+  --color-forge: #e8a96b;
+  --color-ash: #a09080;
+  --color-parchment: #f2ead8;
+  --color-smoke: rgba(255, 255, 255, 0.04);
+
+  --font-display: 'Playfair Display', serif;
+  --font-refined: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-label: 'Bebas Neue', sans-serif;
+}
+
+:root {
+  --transition-slow: 0.8s ease;
+  --transition-medium: 0.4s ease;
+  --transition-fast: 0.15s ease;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity var(--transition-slow), transform var(--transition-slow);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes pulse-chevron {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(6px); }
+}
