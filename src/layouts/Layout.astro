@@ -11,10 +11,13 @@ import '../styles/global.css';
     <title>Artesano Cafe &amp; Bristo — Under the bridge. Above the rest.</title>
     <meta name="description" content="A bar forged in iron and fire under the Manayunk Bridge, Philadelphia." />
 
-    <!-- Google Fonts: Playfair Display, Cormorant Garamond, DM Sans, Bebas Neue -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400&family=Bebas+Neue&display=swap" rel="stylesheet" />
+
+    <!-- Preload first frame for instant display -->
+    <link rel="preload" as="image" href="/frames/ezgif-frame-001.jpg" />
   </head>
   <body class="bg-void text-parchment font-body antialiased">
     <slot />
@@ -80,22 +83,6 @@ import '../styles/global.css';
       },
       { threshold: 0.15 }
     );
-
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollY = window.scrollY;
-          document.querySelectorAll('[data-parallax]').forEach((el) => {
-            const speed = parseFloat(el.getAttribute('data-parallax')) || 0.3;
-            el.style.transform = `translateY(${scrollY * speed}px)`;
-          });
-          ticking = false;
-        });
-        ticking = true;
-      }
-    });
   });
 </script>

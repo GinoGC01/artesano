@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ScrollSequence from '../components/ScrollSequence.astro';
 import Hero from '../components/Hero.astro';
+import ReverseScrollReveal from '../components/ReverseScrollReveal.astro';
 import Approach from '../components/Approach.astro';
 import Metal from '../components/Metal.astro';
 import Threshold from '../components/Threshold.astro';
@@ -10,11 +12,16 @@ import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
-  <Hero />
-  <Approach />
-  <Metal />
-  <Threshold />
-  <Interior />
+  <ScrollSequence folder="/frames/" frameCount={102}>
+    <Hero />
+  </ScrollSequence>
+  <ReverseScrollReveal>
+    <Approach />
+    <Metal />
+    <Threshold />
+    <Interior />
+  </ReverseScrollReveal>
   <Moment />
   <Footer />
 </Layout>
+

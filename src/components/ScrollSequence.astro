@@ -1,0 +1,213 @@
+---
+interface Props {
+  folder: string;
+  frameCount: number;
+  height?: number;
+}
+const { folder = '/frames/', frameCount = 102, height = frameCount * 1.6 } = Astro.props;
+const frameHeight = Math.max(height, 200);
+const transitionSpace = 100; // extra 100vh so the canvas stays pinned during section transition
+const sectionHeight = frameHeight + transitionSpace;
+---
+
+<section id="scroll-sequence" class="relative w-full bg-void" style={`height: ${sectionHeight}vh`} data-frame-count={frameCount} data-folder={folder} data-frame-height={frameHeight}>
+  <div class="sticky top-0 h-screen w-full overflow-hidden">
+    <canvas id="scene-canvas" class="block w-full h-full"></canvas>
+    <img id="scene-poster" src={`${folder}ezgif-frame-001.jpg`} alt="" class="absolute inset-0 w-full h-full object-cover hidden" loading="eager" width="1280" height="720" />
+
+    <!-- Gradient overlay — intensifies with scroll -->
+    <div id="scene-gradient" class="absolute inset-0 pointer-events-none z-10" style="background: linear-gradient(to bottom, rgba(10,8,6,0.15) 0%, rgba(10,8,6,0.25) 50%, rgba(10,8,6,0.8) 100%);"></div>
+
+    <!-- Cinematic vignette — darkens edges on scroll -->
+    <div id="scene-vignette" class="absolute inset-0 pointer-events-none z-10" style="box-shadow: inset 0 0 120px rgba(10,8,6,0.4);"></div>
+
+    <!-- Film grain overlay -->
+    <div id="scene-grain" class="absolute inset-0 pointer-events-none z-10 opacity-[0.025]" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=''0 0 256 256'' xmlns=''http://www.w3.org/2000/svg''%3E%3Cfilter id=''n''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''0.65'' numOctaves=''3'' stitchTiles=''stitch''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23n)''/%3E%3C/svg%3E'); background-repeat: repeat; background-size: 256px 256px; mix-blend-mode: overlay;"></div>
+
+    <!-- Content slot -->
+    <div class="absolute inset-0 z-20">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @media (prefers-reduced-motion: reduce) {
+    #scroll-sequence canvas { display: none !important; }
+    #scroll-sequence #scene-poster { display: block !important; }
+    #scroll-sequence .sticky { height: auto !important; position: relative !important; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+  import { createPreloadManager } from '../lib/preloadManager'
+
+  gsap.registerPlugin(ScrollTrigger)
+
+  const el = document.getElementById('scroll-sequence')
+  if (!el) throw new Error('ScrollSequence: #scroll-sequence not found')
+
+  const frameCount = parseInt(el.dataset.frameCount || '0')
+  const folder = el.dataset.folder || '/frames/'
+  const canvas = document.getElementById('scene-canvas') as HTMLCanvasElement
+  const poster = document.getElementById('scene-poster') as HTMLCanvasElement
+  const ctx = canvas?.getContext('2d')
+  const isMobile = window.innerWidth < 768
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const totalFrames = isMobile ? Math.floor(frameCount / 1.5) : frameCount
+  let currentFrame = -1
+  let lastDrawnFrame = -1
+
+  const pm = createPreloadManager(folder, frameCount)
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect()
+    const w = Math.floor(rect.width)
+    const h = Math.floor(rect.height)
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr
+      canvas.height = h * dpr
+    }
+    return { w, h }
+  }
+
+  function drawFrame(index: number) {
+    const img = pm.getFrame(index)
+    if (!img) return
+    if (index === lastDrawnFrame) return
+    const { w, h } = resizeCanvas()
+    if (!ctx) return
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.save()
+    ctx.scale(dpr, dpr)
+    const iw = img.naturalWidth
+    const ih = img.naturalHeight
+    const aspectImg = iw / ih
+    const aspectCanv = w / h
+    let sx, sy, sw, sh
+    if (aspectImg > aspectCanv) {
+      sh = ih
+      sw = ih * aspectCanv
+      sx = (iw - sw) / 2
+      sy = 0
+    } else {
+      sw = iw
+      sh = iw / aspectCanv
+      sx = 0
+      sy = (ih - sh) / 2
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h)
+    ctx.restore()
+    lastDrawnFrame = index
+  }
+
+  function getFrameIndex(progress: number): number {
+    return Math.floor(progress * (totalFrames - 1))
+  }
+
+  function initOverlayAnimations() {
+    const title = document.getElementById('hero-title')
+    const tagline = document.getElementById('hero-tagline')
+    const sub = document.getElementById('hero-sub')
+    const chevron = document.getElementById('hero-chevron')
+    const progress = document.getElementById('hero-progress')
+    const gradient = document.getElementById('scene-gradient')
+    const vignette = document.getElementById('scene-vignette')
+
+    const st = { trigger: '#scroll-sequence', start: 'top top', end: 'bottom bottom', scrub: 1.5 }
+
+    if (chevron) {
+      gsap.fromTo(chevron, { opacity: 1 }, { opacity: 0, duration: 0.5, scrollTrigger: { ...st, end: '+=10%' } })
+    }
+
+    if (title) {
+      gsap.fromTo(title,
+        { opacity: 1, filter: 'blur(0px)', y: 0 },
+        { opacity: 0, filter: 'blur(8px)', y: -30, duration: 1, scrollTrigger: { ...st, start: 'top top', end: '+=25%' } }
+      )
+    }
+
+    if (tagline) {
+      gsap.fromTo(tagline,
+        { opacity: 1 },
+        { opacity: 0, duration: 0.8, scrollTrigger: { ...st, start: '+=10%', end: '+=25%' } }
+      )
+    }
+
+    if (sub) {
+      gsap.to(sub, { opacity: 1, duration: 0.5, scrollTrigger: { ...st, start: '+=15%', end: '+=25%', scrub: 1 } })
+      gsap.to(sub, { opacity: 0, duration: 0.5, scrollTrigger: { ...st, start: '+=35%', end: '+=50%', scrub: 1 } })
+    }
+
+    if (progress) {
+      gsap.fromTo(progress,
+        { scaleX: 0, opacity: 0.6 },
+        { scaleX: 1, opacity: 0.6, transformOrigin: 'left center', duration: 1, scrollTrigger: { ...st, start: 'top top', end: 'bottom bottom', scrub: 1 } }
+      )
+    }
+
+    if (gradient) {
+      gsap.to(gradient, {
+        background: 'linear-gradient(to bottom, rgba(10,8,6,0.3) 0%, rgba(10,8,6,0.5) 50%, rgba(10,8,6,0.95) 100%)',
+        duration: 1,
+        scrollTrigger: { ...st, scrub: 1 }
+      })
+    }
+
+    if (vignette) {
+      gsap.to(vignette, {
+        boxShadow: 'inset 0 0 180px rgba(10,8,6,0.7)',
+        duration: 1,
+        scrollTrigger: { ...st, scrub: 1 }
+      })
+    }
+  }
+
+  async function init() {
+    await pm.init()
+    resizeCanvas()
+    const frameImg = pm.getFrame(0)
+    if (frameImg) drawFrame(0)
+
+    // Frame animation ends at the original height, NOT the extended section height.
+    // This keeps the frame pacing unchanged — the extra 100vh is just for the transition.
+    const frameHeightVh = parseFloat(((el as HTMLElement).dataset.frameHeight) || '0')
+    const frameEndPx = () => '+=' + ((frameHeightVh - 100) / 100 * window.innerHeight)
+
+    ScrollTrigger.create({
+      trigger: '#scroll-sequence',
+      start: 'top top',
+      end: frameEndPx,
+      scrub: 2,
+      onUpdate: (self) => {
+        const idx = getFrameIndex(self.progress)
+        if (idx !== currentFrame) {
+          currentFrame = idx
+          drawFrame(idx)
+          pm.preloadNearby(idx, 4)
+        }
+      },
+    })
+
+    initOverlayAnimations()
+  }
+
+  let resizeTimer:number
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => {
+      resizeCanvas()
+      if (currentFrame >= 0) drawFrame(currentFrame)
+    }, 200)
+  })
+
+  const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  if (motionQuery.matches) {
+    poster.classList.remove('hidden')
+    canvas.style.display = 'none'
+  } else {
+    init()
+  }
+</script>

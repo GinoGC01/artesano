@@ -1,5 +1,53 @@
 <!-- Footer — 3 columns: Hours, Location, Social -->
 <!-- Bebas Neue labels, DM Sans text, metal border top -->
-<footer id="footer" class="relative w-full bg-void">
-  
+<footer id="footer" class="relative w-full bg-void py-16 md:py-24">
+  <!-- Metal border divider -->
+  <div class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-copper/30 to-transparent"></div>
+  <div class="absolute top-[1px] left-0 right-0 h-px bg-gradient-to-r from-transparent via-copper/10 to-transparent"></div>
+
+  <div class="w-full max-w-6xl mx-auto px-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
+      <!-- Hours -->
+      <div class="reveal text-center md:text-left">
+        <h4 class="font-label text-copper text-sm tracking-[0.2em] mb-4">Hours</h4>
+        <p class="font-body font-light text-parchment/80 text-sm leading-relaxed">
+          Sunday · Tuesday · Wednesday<br />
+          Thursday · Friday · Saturday<br />
+          <span class="text-parchment font-body">8:00 AM – 5:00 PM</span>
+        </p>
+        <p class="font-body font-light text-ash text-xs mt-2">Closed Monday</p>
+      </div>
+
+      <!-- Location -->
+      <div class="reveal text-center md:text-left">
+        <h4 class="font-label text-copper text-sm tracking-[0.2em] mb-4">Location</h4>
+        <p class="font-body font-light text-parchment/80 text-sm leading-relaxed">
+          109 Green Lane<br />
+          Philadelphia, PA 19127
+        </p>
+        <p class="font-refined text-ash text-xs mt-2 italic">Under the Manayunk Bridge</p>
+      </div>
+
+      <!-- Social / Contact -->
+      <div class="reveal text-center md:text-left">
+        <h4 class="font-label text-copper text-sm tracking-[0.2em] mb-4">Find Us On</h4>
+        <div class="flex flex-col items-center md:items-start space-y-2">
+          <a href="#" class="font-body font-light text-parchment/80 text-sm hover:text-forge transition-colors duration-500">Facebook</a>
+          <a href="#" class="font-body font-light text-parchment/80 text-sm hover:text-forge transition-colors duration-500">Instagram</a>
+          <a href="#" class="font-body font-light text-parchment/80 text-sm hover:text-forge transition-colors duration-500">Google</a>
+        </div>
+        <div class="mt-6">
+          <h4 class="font-label text-copper text-sm tracking-[0.2em] mb-3">Contact Us</h4>
+          <a href="tel:+12673318457" class="font-body font-light text-parchment/80 text-sm hover:text-forge transition-colors duration-500 block">(267) 331-8457</a>
+          <a href="mailto:artesanocafephilly@gmail.com" class="font-body font-light text-parchment/80 text-sm hover:text-forge transition-colors duration-500 block mt-1">artesanocafephilly@gmail.com</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 pt-8 border-t border-copper/10 text-center">
+      <p class="font-body font-light text-ash/60 text-xs tracking-wider">
+        &copy; 2026 Artesano Cafe &amp; Bristo · Forged in Philadelphia
+      </p>
+    </div>
+  </div>
 </footer>

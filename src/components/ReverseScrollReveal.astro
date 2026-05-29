@@ -1,0 +1,105 @@
+---
+---
+
+<!--
+  #journey overlaps the last 100vh of the ScrollSequence (its transition space).
+  position: relative + z-index: 1 ensures it renders above the pinned hero canvas.
+  margin-top: -100vh pulls it into that transition zone so Approach slides up
+  seamlessly over the last frame of the hero animation.
+-->
+<div id="journey" class="relative w-full" style="z-index: 1; margin-top: -100vh;">
+  <slot />
+</div>
+
+<style is:global>
+  /*
+   * Reverse Scroll Reveal — Stacking Cards
+   *
+   * How it works:
+   *   - #journey overlaps the hero's transition space via margin-top: -100vh
+   *   - Each .journey-section is position:sticky + top:0 + height:100vh
+   *   - They live as direct children of #journey
+   *   - #journey's total height = N × 100vh (set by children)
+   *   - As you scroll, the current section sticks at top:0
+   *   - The next section (higher z-index) scrolls up and covers it
+   *   - Pure CSS mechanics; GSAP only for polish (parallax, fades)
+   */
+  .journey-section {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!isReduced) {
+    const sections = gsap.utils.toArray<HTMLElement>('.journey-section');
+
+    sections.forEach((section, _index) => {
+      const bgImg = section.querySelector('.journey-bg') as HTMLElement;
+      const content = section.querySelector('.journey-content') as HTMLElement;
+
+      // ── Parallax on background image ──
+      // The image starts shifted down and slides into place as the section enters
+      if (bgImg) {
+        gsap.fromTo(bgImg,
+          { yPercent: 20, scale: 1.15 },
+          {
+            yPercent: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+            }
+          }
+        );
+      }
+
+      // ── Content entrance ──
+      // Text/content fades up once the section settles into viewport
+      if (content) {
+        gsap.fromTo(content,
+          { y: 60, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 60%',
+              end: 'top 20%',
+              scrub: true,
+            }
+          }
+        );
+      }
+
+      // ── Subtle shadow on the top edge of each covering section ──
+      gsap.fromTo(section,
+        { boxShadow: '0 -40px 80px rgba(0,0,0,0)' },
+        {
+          boxShadow: '0 -40px 80px rgba(0,0,0,0.6)',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true,
+          }
+        }
+      );
+    });
+  }
+</script>

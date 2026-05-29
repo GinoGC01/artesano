@@ -1,5 +1,41 @@
-<!-- Hero — "The Bridge Calls" -->
-<!-- Full viewport, parallax bg, bar name + tagline, scroll chevron, NO CTA -->
-<section id="hero" class="relative h-screen w-full flex items-center justify-center overflow-hidden bg-void">
-  
-</section>
+<!-- Hero — Immersive overlay content for the cinematic canvas sequence -->
+<!-- Each element has an ID so ScrollSequence can animate them via GSAP -->
+<div class="relative z-20 w-full h-full flex flex-col items-center justify-center px-6 pointer-events-none">
+  <!-- Main headline -->
+  <div id="hero-title" class="text-center">
+    <h1 class="font-display font-black text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl text-parchment leading-none tracking-tight">
+      Artesano Cafe<br />
+      <span class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">&amp; Bristo</span>
+    </h1>
+  </div>
+
+  <!-- Tagline -->
+  <p id="hero-tagline" class="mt-6 font-refined font-light text-xl sm:text-2xl md:text-3xl text-ash tracking-wide text-center">
+    Under the bridge. Above the rest.
+  </p>
+
+  <!-- Location sub-text (appears after title fades) -->
+  <p id="hero-sub" class="mt-4 font-label text-copper text-xs sm:text-sm tracking-[0.25em] text-center uppercase opacity-0">
+    Manayunk · Philadelphia
+  </p>
+
+  <!-- Scroll chevron -->
+  <div id="hero-chevron" class="absolute bottom-8 left-1/2 -translate-x-1/2">
+    <svg width="32" height="48" viewBox="0 0 32 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 4V44M16 44L6 34M16 44L26 34" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-copper" />
+    </svg>
+  </div>
+
+  <!-- Scroll progress indicator (subtle bottom bar) -->
+  <div id="hero-progress" class="absolute bottom-0 left-0 right-0 h-px bg-copper/0 z-30"></div>
+</div>
+
+<style is:scoped>
+  @keyframes pulse-chevron {
+    0%, 100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+    50% { opacity: 1; transform: translateX(-50%) translateY(8px); }
+  }
+  #hero-chevron {
+    animation: pulse-chevron 2.5s ease-in-out infinite;
+  }
+</style>
