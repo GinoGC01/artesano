@@ -12,7 +12,7 @@ import Footer from '../components/Footer.astro';
 ---
 
 <Layout>
-  <ScrollSequence folder="/frames/" frameCount={102}>
+  <ScrollSequence folder="/frames/" frameCount={102} speed={1.2} overlapNext={true} mobileFallback="/images/placeholder-hero.webp">
     <Hero />
   </ScrollSequence>
   <ReverseScrollReveal>

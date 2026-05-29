@@ -1,27 +1,64 @@
+---
+import ScrollSequence from './ScrollSequence.astro';
+---
+
 <!-- Moment — "Sit Down" -->
-<!-- Full-width photo, overlay text, single CTA button -->
-<section id="moment" class="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-void">
-  <img
-    src="/images/placeholder-moment.jpg"
-    alt="Someone seated at the bar, warm amber light, looking toward the bridge"
-    class="absolute inset-0 w-full h-full object-cover"
-    loading="lazy"
-    width="1920"
-    height="1080"
-  />
-  <div class="absolute inset-0 bg-gradient-to-b from-void/20 via-void/50 to-void/80 pointer-events-none"></div>
-  <div class="relative z-10 w-full max-w-2xl mx-auto px-6 text-center">
-    <p class="font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-parchment leading-tight reveal">
-      Find your corner.
-    </p>
-    <p class="mt-6 font-refined font-light text-xl sm:text-2xl text-ash tracking-wide reveal">
-      This is your place now.
-    </p>
-    <a
-      href="#"
-      class="mt-10 inline-block font-body text-forge border border-forge px-10 py-4 tracking-widest uppercase text-sm transition-all duration-700 hover:bg-forge hover:text-void reveal"
-    >
-      Reserve a Table
-    </a>
+<!-- Uses a second ScrollSequence instance for a new set of frames -->
+<!-- Fallback frameCount was 60, updated to 27 based on 404 errors -->
+<ScrollSequence folder="/frames2/" frameCount={27} id="moment-sequence" speed={1}>
+  <div id="moment-content" class="relative z-20 w-full h-full flex flex-col items-center justify-center px-6 pointer-events-none opacity-0">
+    <div class="text-center flex flex-col items-center gap-6">
+      <p class="font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-parchment leading-tight">
+        Find your corner.
+      </p>
+      <p class="font-refined font-light text-xl sm:text-2xl text-ash tracking-wide">
+        This is your place now.
+      </p>
+      <a
+        href="#"
+        class="mt-4 px-8 py-4 font-body text-forge border border-forge tracking-widest uppercase text-sm transition-all duration-700 hover:bg-forge hover:text-void pointer-events-auto"
+      >
+        Reserve a Table
+      </a>
+    </div>
   </div>
-</section>
+</ScrollSequence>
+
+<script>
+  import { gsap } from 'gsap'
+  import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+  gsap.registerPlugin(ScrollTrigger)
+
+  const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!isReduced) {
+    const content = document.getElementById('moment-content')
+    const scrollContainer = document.getElementById('moment-sequence')
+
+    if (scrollContainer && content) {
+      // We want the text to appear ONLY at the end of the frames animation.
+      // The frames animation finishes when the scroll progress of the container reaches 1 (or near it).
+      // We can use a ScrollTrigger with start: "bottom 120%" relative to the container
+      // or "top bottom-=80%" of the container. 
+      // A safe way is to scrub it in at the very end of the sequence.
+      
+      const st = { 
+        trigger: scrollContainer, 
+        start: 'bottom bottom+=40%', // Start fading in when the container is almost done
+        end: 'bottom top',           // Finish fading in
+        scrub: 1 
+      }
+
+      gsap.fromTo(content,
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 1, scrollTrigger: st }
+      )
+    }
+  } else {
+    // If reduced motion, just show it
+    const content = document.getElementById('moment-content')
+    if (content) {
+      content.style.opacity = '1'
+    }
+  }
+</script>
